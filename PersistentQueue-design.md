@@ -32,9 +32,11 @@ All emissions from `flowable` would be persisted to a file-based queue and on su
 Design 
 --------
 Actions are:
-* write to queue
+* load write page number and position on startup
+* establish read number and position (using binary search in the index files)
 * start read from `sinceTime`
 * read next from queue
+* write to queue
 * recover space for reuse based on an `lifetimeMs`
 
 The messages on the queue are stored in *pages* which are fixed size files named as below:
