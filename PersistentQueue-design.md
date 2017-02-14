@@ -45,13 +45,15 @@ The messages on the queue are stored in *pages* which are fixed size files named
 <prefix>-3.page
 ...
 ```
-Each page has a corresponding index file that has fixed length 4 byte records with record positions in the page file:
+Each page has a corresponding index file that has fixed length 12 byte records containing the arrival timestamp (8 bytes) and position (4 bytes) of messages  in the page file:
 
 ```
 <prefix>-1.idx
 <prefix>-2.idx
 ... 
 ```
+
+With this structure the 
 
 `<prefix>-write.meta` for the queue is a small file that records
 * current write position
@@ -64,6 +66,9 @@ Each page has a corresponding index file that has fixed length 4 byte records wi
 `<prefix>-all.meta` for the queue is another small file read on startup only that records
 * file size (fixed)
 
+## first write position
+setup stuff for write (do before preparing read position)
+
 ## write
 
 ```
@@ -72,7 +77,6 @@ write content;
 update metadata with next write position;
 add position to index;
 write length;
-update metadata with 
 ```
 
 ## read-since
