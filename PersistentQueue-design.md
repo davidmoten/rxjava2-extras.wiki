@@ -1,10 +1,11 @@
-Similar to the operator `onBackpressureBufferToFile` want to provide an operator `persist` used like this:
+Similar to the operator `onBackpressureBufferToFile` want to provide an operator `persist` used like this (would actually use a builder but this gives the idea):
 
 ```java
 Flowable<T> flowable = ...;
 DataSerializer<T> serializer = ...;
 File directory = ...;
 String prefix = ...;
+long pageSizeBytes = ...;
 Callable<Long> sinceTime = ...;
 long lifetimeMs = ...
 long forceEvery  = 0; //use memory-mapping unforced
@@ -14,9 +15,12 @@ Flowable<T> persistedFlowable = flowable.compose(
     serializer,
     directory,
     prefix, 
+    pageSizeBytes,
     sinceTime, 
     forceEvery, 
-    lifetimeMs));
+    lifetimeMs,
+    scheduler
+));
 ```
 
 All emissions from `flowable` would be persisted to a file-based queue and on subscription all records that were persisted at timestamp after `sinceTime.call()` would be returned.
@@ -33,6 +37,17 @@ Actions are:
 * read next from queue
 * recover space for reuse based on an `lifetimeMs`
 
+`<prefix>-write.meta` for the queue is a small file that records
+* current write position
+* current write file number
+* confirmed write position
+
+`<prefix>-read.meta` for the queue is another small file that records
+* first read file number
+
+`<prefix>-all.meta` for the queue is another small file read on startup only that records
+* file size (fixed)
+
 ## write
 
 ```
@@ -41,6 +56,7 @@ write content;
 update metadata with next write position;
 add position to index;
 write length;
+update metadata with 
 ```
 
 ## read-since
