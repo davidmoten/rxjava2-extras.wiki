@@ -1,5 +1,7 @@
 Similar to the operator `onBackpressureBufferToFile` want to provide an operator `persist` used like below (would actually use a builder but this gives the idea). The delivery principle used is *at least once*.
 
+This operator is being written because I've often wanted fault-tolerant efficient single consumer messaging that doesn't involve other processes and network calls. Instead of setting up JMS/Kafka infrastructure the logic can be self contained with no setup overhead.
+
 ```java
 Flowable<T> flowable = ...;
 DataSerializer<T> serializer = ...;
