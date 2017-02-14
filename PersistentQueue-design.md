@@ -19,7 +19,7 @@ Flowable<T> persistedFlowable = flowable.compose(
 
 All emissions from `flowable` would be persisted to a file-based queue and on subscription all records that were persisted at timestamp after `sinceTime.call()` would be returned.
 
-* The queue would survive application restarts/crashes reliably
+* The queue would survive application restarts/crashes reliably (memory-mapped files are used which the OS guarantees will be persisted to disk even if the process is killed)
 * The user configures the delivery likelihood by setting `forceEvery`
 
  
