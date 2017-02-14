@@ -83,6 +83,7 @@ write position =
 
 ```
 messageStart = position;
+
 arrivalTime = currentTime();
 
 write zero length;
@@ -96,7 +97,7 @@ update metadata with currentWritePosition =
 
 append (arrivalTime, messageStartPosition) to index;
 
-write length;
+write length at messageStart;
 
 writeMeta.confirmedWritePosition = nextWritePosition;
 
