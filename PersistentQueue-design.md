@@ -78,7 +78,7 @@ write position =
         *current write position* 
     else 
         *confirmed write position*;
-
+```
 ## write
 
 ```
