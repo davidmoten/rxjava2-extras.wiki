@@ -33,5 +33,24 @@ Actions are:
 * read next from queue
 * recover space for reuse based on an `lifetimeMs`
 
+## write
+
+```
+write zero length;
+write content;
+update metadata with next write position;
+add position to index;
+write length;
+```
+
+## read-since
+```
+get start number and last number from metadata;
+find index number with latest start time less than or equal to `sinceTime` (use binary search);
+if last time less in index less than `sinceTime` then use next index;
+find first time in index greater than or equal to `sinceTime` using binary search;
+```
+
+
 
  
