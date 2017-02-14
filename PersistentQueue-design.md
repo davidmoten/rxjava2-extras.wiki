@@ -60,40 +60,50 @@ Each page has a corresponding index file that has fixed length 12 byte records c
 Queue metadata is captured as follows: 
 
 `<prefix>-write.meta` for the queue is a small file that records
-* current write position
-* current write file number
-* confirmed write position
+* `currentWritePosition` (int)
+* `currentWritePageNumber` (int)
+* `confirmedWritePosition` (int)
 
 `<prefix>-read.meta` for the queue is another small file that records
-* first read file number
+* `firstReadPageNumber` (int) 
 
 `<prefix>-all.meta` for the queue is another small file read on startup only that records
-* file size (fixed)
+* `pageSizeBytes` (int)
 
 ## first write position
 setup stuff for write (do before preparing read position):
 ```
 write position = 
-    if *confirmed write position* has zero length then 
-        *current write position* 
+    if writeMeta.confirmedWritePosition has zero length then 
+        currentWritePosition; 
     else 
-        *confirmed write position*;
+        confirmedWritePosition;
 ```
 ## write
 
 ```
+messageStart = position;
+arrivalTime = currentTime();
+
 write zero length;
 
 write content;
 
-update metadata with current write position =
-    next write position;
+nextWritePosition = position;
 
-add position to index;
+update metadata with currentWritePosition =
+    nextWritePosition;
+
+append (arrivalTime, messageStartPosition) to index;
 
 write length;
 
-update write metadata with confirmed write position = next write position;
+writeMeta.confirmedWritePosition = nextWritePosition;
+
+if (forceEvery > 0 and --counter == 0) {
+  writeMeta.force();
+  counter = forceEvery;
+}
 ```
 
 ## read-since
