@@ -76,17 +76,19 @@ setup stuff for write (do before preparing read position)
 ```
 write zero length;
 write content;
-update metadata with next write position;
+update metadata with current write position = next write position;
 add position to index;
 write length;
+update write metadata with confirmed write position = next write position
 ```
 
 ## read-since
 ```
 get start number and last number from metadata;
 find index number with latest start time less than or equal to `sinceTime` (use binary search);
-if last time less in index less than `sinceTime` then use next index;
+if last time less in index less than `sinceTime` then use next page and its index;
 find first time in index greater than or equal to `sinceTime` using binary search;
+start reading from page at position found in index
 ```
 
 
