@@ -37,6 +37,22 @@ Actions are:
 * read next from queue
 * recover space for reuse based on an `lifetimeMs`
 
+The messages on the queue are stored in *pages* which are fixed size files named as below:
+
+```
+<prefix>-1.page
+<prefix>-2.page
+<prefix>-3.page
+...
+```
+Each page has a corresponding index file that has fixed length 4 byte records with record positions in the page file:
+
+```
+<prefix>-1.idx
+<prefix>-2.idx
+... 
+```
+
 `<prefix>-write.meta` for the queue is a small file that records
 * current write position
 * current write file number
