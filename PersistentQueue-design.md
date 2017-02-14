@@ -57,7 +57,7 @@ Each page has a corresponding index file that has fixed length 12 byte records c
 ... 
 ```
 
-With this structure the 
+Queue metadata is captured as follows: 
 
 `<prefix>-write.meta` for the queue is a small file that records
 * current write position
@@ -71,26 +71,45 @@ With this structure the
 * file size (fixed)
 
 ## first write position
-setup stuff for write (do before preparing read position)
+setup stuff for write (do before preparing read position):
+```
+write position = 
+    if *confirmed write position* has zero length then 
+        *current write position* 
+    else 
+        *confirmed write position*;
 
 ## write
 
 ```
 write zero length;
+
 write content;
-update metadata with current write position = next write position;
+
+update metadata with current write position =
+    next write position;
+
 add position to index;
+
 write length;
-update write metadata with confirmed write position = next write position
+
+update write metadata with confirmed write position = next write position;
 ```
 
 ## read-since
 ```
 get start number and last number from metadata;
-find index number with latest start time less than or equal to `sinceTime` (use binary search);
-if last time less in index less than `sinceTime` then use next page and its index;
-find first time in index greater than or equal to `sinceTime` using binary search;
-start reading from page at position found in index
+
+find index number with latest start time less than
+    or equal to `sinceTime` (use binary search);
+
+if last time less in index less than `sinceTime` then 
+    use next page and its index;
+
+find first time in index greater than or equal 
+    to `sinceTime` using binary search;
+
+start reading from page at position found in index;
 ```
 
 
