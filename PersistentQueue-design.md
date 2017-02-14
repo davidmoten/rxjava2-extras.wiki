@@ -1,4 +1,4 @@
-Similar to the operator `onBackpressureBufferToFile` want to provide an operator `persist` used like this (would actually use a builder but this gives the idea):
+Similar to the operator `onBackpressureBufferToFile` want to provide an operator `persist` used like below (would actually use a builder but this gives the idea). The delivery principle used is *at least once*.
 
 ```java
 Flowable<T> flowable = ...;
@@ -26,7 +26,7 @@ Flowable<T> persistedFlowable = flowable.compose(
 All emissions from `flowable` would be persisted to a file-based queue and on subscription all records that were persisted at timestamp after `sinceTime.call()` would be returned.
 
 * The queue would survive application restarts/crashes reliably (memory-mapped files are used which the OS guarantees will be persisted to disk even if the process is killed)
-* The user configures the delivery likelihood by setting `forceEvery`
+* The user limits lost writes in the case of machine crash (due for example a power failure) by setting `forceEvery`
 * Queues are accessed in the style of the Kafka log-appender (gimme what you've got since a specific time)
 
 Design 
