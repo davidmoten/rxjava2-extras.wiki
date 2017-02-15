@@ -93,7 +93,7 @@ write content;
 nextWritePosition = position;
 
 update metadata with currentWritePosition =
-    nextWritePosition;
+    position;
 
 append (arrivalTime, messageStartPosition) to index;
 
@@ -123,6 +123,22 @@ find first time in index greater than or equal
 start reading from page at position found in index;
 ```
 
+## read
+```
+if readPosition = pageSizeBytes then 
+    if readPage < writePage
+        readPage = nextPage
+        readPosition = 0
+    else 
+        return NO_MESSAGE
+
+length = read at readPosition 4 bytes
+if length == 0
+    return NO_MESSAGE
+else 
+    read content
+    advance read position
+    return content;
+```
 
 
- 
