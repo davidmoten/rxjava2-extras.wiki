@@ -74,7 +74,7 @@ Queue metadata is captured as follows:
 setup stuff for write (do before preparing read position):
 ```
 write position = 
-    if writeMeta.confirmedWritePosition has zero length then 
+    if writeMeta.currentWritePosition has zero length then 
         currentWritePosition; 
     else 
         confirmedWritePosition;
