@@ -29,7 +29,7 @@ All emissions from `flowable` would be persisted to a file-based queue and on su
 
 * The queue would survive application restarts/crashes reliably (memory-mapped files are used which the OS guarantees will be persisted to disk even if the process is killed)
 * The user limits lost writes in the case of machine crash (due for example a power failure) by setting `forceEvery`
-* Queues are accessed in the style of the Kafka log-appender (gimme what you've got since a specific time)
+* Queues are accessed in the style of Kafka. When you read from a queue you don't mark items as read with the queue but rather always start reading from the queue from a timestamp that guarantees for you that you won't miss any messages. This implies *at least once* delivery as opposed to *exactly once* delivery that would be expected from a JMS queue.
 
 Design 
 --------
