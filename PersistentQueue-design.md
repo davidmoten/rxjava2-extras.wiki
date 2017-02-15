@@ -109,7 +109,7 @@ if (forceEvery > 0 and --counter == 0) {
 
 ## read-since
 ```
-get start number and last number from metadata;
+get start page number and last number from metadata;
 
 find index number with latest start time less than
     or equal to `sinceTime` (use binary search);
