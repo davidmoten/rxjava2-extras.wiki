@@ -109,8 +109,22 @@ W5: if (forceEvery > 0 and --counter == 0) {
 }
 ```
 
-### Concurrency verification
-TODO
+### Failure scenarios and verification
+
+The primary scenario to consider for failure is an error or a crash during write (either of the process or the whole machine).
+
+The stages of the write process are marked with labels W1, W2, ....
+
+The most conservative we can be in terms of preventing loss in a guaranteed delivery scenario is setting `forceEvery` to 1 so lets see if all scenarios are covered if an error/crash occurs during write:
+
+#### Process crash (kill -9)
+* The first thing to note is that the write process is executed synchronously so that any failure will be synchronously communicated to the source that is doing the writing. If guaranteed delivery is required then the source should have in place retry strategies in the case of failure.
+* If a failure occurs before W1 then the reader will not read the content because the length record is not set and metadata has not been changed so on restart it will be as if nothing happened (that write cannot be read)
+* If a failure occurs between W1 and W2 then the record is not available for read because the length record is not set and on restart S1 will choose `writePosition = confirmedWritePosition` which would rewrite at the position where the failure occurred. The index has not been updated so a binary search after startup might start one record too early but that is of no consequence because downstream must be prepared for more-than-once delivery.
+* If a failure occurs between W2 and W3 then TODO
+
+#### System crash (power failure)
+
 
 ## read-since
 ```
