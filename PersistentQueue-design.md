@@ -72,15 +72,13 @@ Queue metadata is captured as follows:
 `<prefix>-all.meta` for the queue is another small file read on startup only that records
 * `pageSizeBytes` (int)
 
-## first write position
+## on startup
 setup stuff for write (do before preparing read position):
 ```
-S1: write position = 
-    if writeMeta.currentWritePosition has zero length then 
-        currentWritePosition; 
-    else 
-        confirmedWritePosition;
-```
+S1: writePosition = writeMeta.currentWritePosition
+    while 4 bytes at writePosition == 0 
+        writePosition = nextWritePosition();
+    ```
 ## write
 
 ```
@@ -94,16 +92,14 @@ write content;
 
 nextWritePosition = position;
 
-W1: update metadata with currentWritePosition =
+W1: write length at messageStart;
+
+W2: W1: update metadata with currentWritePosition =
     position;
 
-W2: append (arrivalTime, messageStartPosition) to index;
+W3: append (arrivalTime, messageStartPosition) to index;
 
-W3: write length at messageStart;
-
-W4: writeMeta.confirmedWritePosition = nextWritePosition;
-
-W5: if (forceEvery > 0 and --counter == 0) {
+W4: if (forceEvery > 0 and --counter == 0) {
   writeMeta.force();
   counter = forceEvery;
 }
