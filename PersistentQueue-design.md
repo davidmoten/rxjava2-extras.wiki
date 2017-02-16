@@ -27,8 +27,7 @@ Flowable<T> persistedFlowable = flowable.compose(
 
 All emissions from `flowable` would be persisted to a file-based queue and on subscription all records that were persisted at timestamp after `sinceTime.call()` would be returned.
 
-* The queue would survive application restarts/crashes reliably (memory-mapped files are used which the OS guarantees will be persisted to disk even if the process is killed)
-* The user limits lost writes in the case of machine crash (due for example a power failure) by setting `forceEvery`
+* The queue would survive application restarts/crashes reliably (memory-mapped files would not be used because file corruption could occur if the box crashed during the os` persistence phase)
 * Queues are accessed in the style of Kafka. When you read from a queue you don't mark items as read with the queue but rather always start reading from the queue from a timestamp that guarantees for you that you won't miss any messages. This implies *at least once* delivery as opposed to *exactly once* delivery that would be expected from a JMS queue.
 * Queues are local (not designed for access over network)
 * Only one subscription should be acting on a file queue at a time (but you can serialize multiple producers yourself and fan-out to multiple subscribers yourself around that single subscription.
