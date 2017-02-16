@@ -85,11 +85,11 @@ messageStart = writePosition;
 
 arrivalTime = currentTime();
 
-write zero length;
+write zero length; (ordered write so can't be reordered with next write)
 
 write content;
 
-W1: write length at messageStart;
+W1: write length at messageStart (volatile write for read visibility);
 
 W2: W1: writeMeta.position = position;
 
@@ -104,12 +104,10 @@ writePosition = position;
 
 ## read-since
 ```
-get start page number and last number from metadata;
-
-find index number with latest start time less than
+find index number between startPageNumber to writePageNumber with latest first record timestamp less than
     or equal to `sinceTime` (use binary search);
 
-if last time less in index less than `sinceTime` then 
+if last timestamp in index less than `sinceTime` then 
     use next page and its index;
 
 find first time in index greater than or equal 
