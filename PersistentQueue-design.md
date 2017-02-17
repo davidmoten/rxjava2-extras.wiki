@@ -30,7 +30,7 @@ All emissions from `flowable` would be persisted to a file-based queue and on su
 * The queue would survive application restarts/crashes reliably (memory-mapped files would not be used because file corruption could occur if the box crashed during the os` persistence phase)
 * Queues are accessed in the style of Kafka. When you read from a queue you don't mark items as read with the queue but rather always start reading from the queue from a timestamp that guarantees for you that you won't miss any messages. This implies *at least once* delivery as opposed to *exactly once* delivery that would be expected from a JMS queue.
 * Queues are local (not designed for access over network)
-* Only one subscription should be acting on a file queue at a time (but you can serialize multiple producers yourself and fan-out to multiple subscribers yourself around that single subscription.
+* Only one subscription should be acting on a file queue at a time (but you can serialize multiple producers yourself and fan-out to multiple subscribers yourself around that single subscription).
 
 Design 
 --------
@@ -71,12 +71,18 @@ Queue metadata is captured as follows:
 * `pageSizeBytes` (int)
 
 ## on startup
-setup stuff for write (do before preparing read position):
+setup stuff for write (do before preparing read and write positions):
+
 ```
-S1: writePosition = writeMeta.position
-    while 4 bytes at writePosition > 0 
-        writePosition = nextWritePosition();
-    ```
+if allMeta does not exist then create it with the current size of `pageSizeBytes`
+
+writePosition = writeMeta.position
+
+while 4 bytes at writePosition > 0 
+    writePosition = nextWritePosition();
+
+```
+
 ## write
 
 ```
@@ -88,13 +94,13 @@ write zero length; (ordered write so can't be reordered with next write)
 
 write content;
 
-W1: write length at messageStart (volatile write for read visibility);
+write length at messageStart (volatile write for read visibility);
 
-W2: W1: writeMeta.position = position;
+writeMeta.position = position;
 
-W3: append (arrivalTime, messageStart) to index;
+append (arrivalTime, messageStart) to index;
 
-W4: if (forceEvery > 0 and --counter == 0) {
+if (forceEvery > 0 and --counter == 0) {
   writeMeta.force();
   counter = forceEvery;
 }
@@ -137,18 +143,6 @@ else
 ### Failure scenarios and verification
 
 The primary scenario to consider for failure is an error or a crash during write (either of the process or the whole machine).
-
-The stages of the write process are marked with labels W1, W2, ....
-
-The most conservative we can be in terms of preventing loss in a guaranteed delivery scenario is setting `forceEvery` to 1 so lets see if all scenarios are covered if an error/crash occurs during write:
-
-#### Process crash (kill -9)
-* The first thing to note is that the write process is executed synchronously so that any failure will be synchronously communicated to the source that is doing the writing. If guaranteed delivery is required then the source should have in place retry strategies in the case of failure.
-* If a failure occurs before W1 then the reader will not read the content because the length record is not set and metadata has not been changed so on restart it will be as if nothing happened (that write cannot be read)
-* If a failure occurs between W1 and W2 then the record is not available for read because the length record is not set and on restart S1 will choose `writePosition = confirmedWritePosition` which would rewrite at the position where the failure occurred. The index has not been updated so a binary search after startup might start one record too early but that is of no consequence because downstream must be prepared for more-than-once delivery.
-* If a failure occurs between W2 and W3 then TODO
-
-#### System crash (power failure)
 
 
 
